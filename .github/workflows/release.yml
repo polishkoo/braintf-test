@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/**/*
+      - scripts/*
+      - terraform/**/*
+      - '*.yaml'
+      - '*.yml'
+
+# Least privilege: only what semantic-release needs
+permissions:
+  contents: write       # create the tag and the GitHub Release
+  issues: write         # comments added by @semantic-release/github
+  pull-requests: write  # comments added by @semantic-release/github
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    # Skip running release workflow on forks
+    if: github.repository_owner == 'epam'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Release
+        uses: cycjimmy/semantic-release-action@v6
+        with:
+          semantic_version: 25.0.3
+          extra_plugins: |
+            @semantic-release/release-notes-generator@14.1.1
+            conventional-changelog-conventionalcommits@9.3.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
